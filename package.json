@@ -1,0 +1,21 @@
+{
+  "name": "mcp-docker-agentic",
+  "version": "0.1.0",
+  "description": "MCP server for Docker Sandboxes (Docker Agentic Platform), BYOK via router",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "@docker/sandboxes": "^0.54.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  }
+}
