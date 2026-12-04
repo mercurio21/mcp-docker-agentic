@@ -22,7 +22,7 @@ Each caller sends its own Docker identity on every request:
 Authorization: Bearer <docker_username>:<personal_access_token>
 ```
 
-(`Basic base64(username:PAT)` is accepted too.) Create the PAT with **Allow Cloud Sandboxes access** (scope `sandbox:use`); the account needs a Docker Agentic Platform subscription. The Worker stores nothing: no secrets, no bindings. `initialize` and `tools/list` work without a credential; tool calls then return a hint.
+(`Basic base64(username:PAT)` is accepted too, and so is the pair of headers `X-Docker-Username` + `X-Docker-Token` — what the router sends when the server has `"mcp_info": {"byok_fields": ["X-Docker-Username", "X-Docker-Token"]}` and the user fills the two fields of the connect form.) Create the PAT with **Allow Cloud Sandboxes access** (scope `sandbox:use`); the account needs a Docker Agentic Platform subscription. The Worker stores nothing: no secrets, no bindings. `initialize` and `tools/list` work without a credential; tool calls then return a hint.
 
 ## Deploy
 

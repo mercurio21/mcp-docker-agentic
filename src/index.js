@@ -108,7 +108,9 @@ export default {
     if (url.pathname === '/healthz') return new Response('ok');
     if (url.pathname !== '/mcp') return new Response('not found', { status: 404 });
     let cred;
-    try { cred = parseCredential(request.headers.get('authorization')); }
+    // Router BYOK with several fields (mcp_info.byok_fields) sends them as separate headers.
+    const user = request.headers.get('x-docker-username'), token = request.headers.get('x-docker-token');
+    try { cred = user && token ? { username: user.trim(), personalAccessToken: token.trim() } : parseCredential(request.headers.get('authorization')); }
     catch (e) { return Response.json({ error: e.message }, { status: 401 }); }
     return createMcpHandler(() => build(cred), { route: '/mcp' })(request, env, ctx);
   },
