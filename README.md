@@ -1,6 +1,6 @@
 # mcp-docker-agentic
 
-MCP server for [Docker Sandboxes](https://docs.docker.com/ai/sandboxes-api/) (Docker Agentic Platform): cloud microVM sandboxes for agents to build, run and test code. Built on the official `@docker/sandboxes` SDK. Meant to run behind the LiteLLM router, which keeps each user's Docker credential (BYOK).
+MCP server for [Docker Sandboxes](https://docs.docker.com/ai/sandboxes-api/) (Docker Agentic Platform): cloud microVM sandboxes for agents to build, run and test code. A stateless Cloudflare Worker (`createMcpHandler` from the Agents SDK) on top of the official `@docker/sandboxes` SDK. Meant to sit behind the LiteLLM router, which keeps each agent's Docker credential (BYOK).
 
 ## Tools
 
@@ -16,36 +16,25 @@ MCP server for [Docker Sandboxes](https://docs.docker.com/ai/sandboxes-api/) (Do
 
 ## Credentials (BYOK)
 
-Each caller sends its own Docker identity in `Authorization`:
+Each caller sends its own Docker identity on every request:
 
 ```
-Bearer <docker_username>:<personal_access_token>
+Authorization: Bearer <docker_username>:<personal_access_token>
 ```
 
-(`Basic base64(username:PAT)` is accepted too.) Create the PAT at `https://app.docker.com/accounts/<username>/settings/personal-access-tokens` with **Allow Cloud Sandboxes access** (scope `sandbox:use`). The account needs a Docker Agentic Platform subscription. The SDK exchanges the PAT for short-lived tokens; one SDK client per credential is cached for 30 min of inactivity.
+(`Basic base64(username:PAT)` is accepted too.) Create the PAT with **Allow Cloud Sandboxes access** (scope `sandbox:use`); the account needs a Docker Agentic Platform subscription. The Worker stores nothing: no secrets, no bindings. `initialize` and `tools/list` work without a credential; tool calls then return a hint.
 
-The server has no auth of its own: keep it on a private network and let the router control access.
+## Deploy
 
-## Run
-
-```sh
-docker run -d -p 127.0.0.1:8766:8766 ghcr.io/mercurio21/mcp-docker-agentic:latest
-# streamable HTTP at http://127.0.0.1:8766/mcp, health at /healthz
-```
-
-Local stdio: `MCP_TRANSPORT=stdio DOCKER_USERNAME=... DOCKER_PAT=... node server.mjs`.
-
-Env: `MCP_TRANSPORT` (`http`|`stdio`), `MCP_HOST` (default `127.0.0.1`, image `0.0.0.0`), `MCP_PORT` (`8766`), `MAX_OUTPUT_BYTES` (`100000`).
+Cloudflare Workers Builds: Workers & Pages → Create → Import a repository → this repo. The Worker name must be `mcp-docker-agentic` (matches `wrangler.jsonc`). Every push to `main` deploys. Endpoint: `https://mcp-docker-agentic.<subdomain>.workers.dev/mcp`.
 
 ## Router (LiteLLM) registration
-
-Service in `litellm-router/compose.yml` (no host port), then:
 
 ```json
 POST /v1/mcp/server
 {
   "server_name": "docker_agentic", "alias": "docker_agentic",
-  "transport": "http", "url": "http://mcp-docker-agentic:8766/mcp",
+  "transport": "http", "url": "https://mcp-docker-agentic.<subdomain>.workers.dev/mcp",
   "auth_type": "authorization", "is_byok": true, "allow_all_keys": true,
   "byok_description": ["Docker username and PAT with 'Allow Cloud Sandboxes access': store as 'Bearer <username>:<PAT>'"]
 }
@@ -57,5 +46,8 @@ Each agent stores its own credential with its own router key:
 ## Develop
 
 ```sh
-npm ci && npm test
+npm ci
+npm test            # unit (node)
+npm run test:e2e    # Worker in local workerd via wrangler dev
+npm run dev         # http://localhost:8787/mcp
 ```

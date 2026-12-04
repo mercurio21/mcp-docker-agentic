@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCredential, build } from '../server.mjs';
+import { parseCredential, build } from '../src/index.js';
 
 test('Bearer user:pat', () => {
   assert.deepEqual(parseCredential('Bearer alice:dckr_pat_abc:def'), { username: 'alice', personalAccessToken: 'dckr_pat_abc:def' });

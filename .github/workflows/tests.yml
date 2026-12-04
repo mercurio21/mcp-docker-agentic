@@ -1,7 +1,8 @@
 name: Tests
 on:
   pull_request:
-  workflow_call:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -14,5 +15,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: node --check server.mjs
       - run: npm test
+      - run: npm run test:e2e
+      - run: npx wrangler deploy --dry-run --outdir dist
