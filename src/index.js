@@ -106,6 +106,10 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/healthz') return new Response('ok');
+    if (url.pathname === '/healthz/hub') { // TEMP: Docker Hub reachability from Workers egress (dummy creds)
+      const r = await fetch('https://hub.docker.com/v2/auth/token', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ identifier: 'probe', secret: 'dckr_pat_probe' }) });
+      return new Response(`${r.status} ${r.headers.get('server')} ${r.headers.get('cf-ray')}\n${(await r.text()).slice(0, 300)}`);
+    }
     if (url.pathname !== '/mcp') return new Response('not found', { status: 404 });
     let cred;
     // Router BYOK with several fields (mcp_info.byok_fields) sends them as separate headers.
