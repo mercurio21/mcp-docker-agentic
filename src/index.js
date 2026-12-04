@@ -66,7 +66,7 @@ export function build(cred) {
   });
 
   T('sandbox_list', 'List sandboxes of this account.', { limit: z.number().int().min(1).max(200).default(50) },
-    async ({ limit }) => { const out = []; for await (const s of client().all({ query: { pageSize: Math.min(limit, 100) } })) { out.push(brief(s)); if (out.length >= limit) break; } return out; }, { readOnlyHint: true });
+    async ({ limit }) => { const out = []; for await (const s of client().allSandboxes({ query: { pageSize: Math.min(limit, 100) } })) { out.push(brief(s)); if (out.length >= limit) break; } return out; }, { readOnlyHint: true });
 
   T('sandbox_get', 'Get sandbox state.', { name }, async ({ name }) => brief(await client().get(name)), { readOnlyHint: true });
   T('sandbox_stop', 'Stop a sandbox (keeps its disk, stops billing for compute).', { name }, async ({ name }) => { const s = await client().get(name); const r = await s.stop(); return brief(await r.waitUntilStopped({ timeoutMs: 120_000 })); });

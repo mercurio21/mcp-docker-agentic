@@ -2,7 +2,7 @@
   "name": "mcp-docker-agentic",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
   "observability": {
     "logs": {
       "enabled": true,
